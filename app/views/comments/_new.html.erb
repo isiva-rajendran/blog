@@ -1,0 +1,6 @@
+<%= form_with model: [post, Comment.new] do |form| %>
+  your comment: <br>
+        <%= form.text_area :content  %>
+    <br>
+        <%= form.submit "Post Comment" %>
+<% end %>
