@@ -22,3 +22,14 @@ Things you may want to cover:
 * Deployment instructions
 
 * ...
+
+run the below code on your terminal 
+
+docker compose pull
+
+docker compose up -d
+
+docker compose exec web bundle exec rails db:migrate
+docker compose exec web bundle exec rails db:migrate:cache
+docker compose exec web bundle exec rails db:migrate:queue
+docker compose exec web bundle exec rails db:migrate:cable
