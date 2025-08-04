@@ -17,7 +17,7 @@ services:
       - .env
 
   web:
-    build: .
+    image: isiva/blog-web:latest
     container_name: blog-web
     command: bash -c "bundle exec rails db:prepare && bundle exec thrust ./bin/rails server -b 0.0.0.0"
     volumes:
@@ -45,6 +45,7 @@ services:
 
   worker:
     build: .
+    image: isiva/blog-web:latest
     container_name: blog-worker
     command: bundle exec rails solid_queue:start
     volumes:
