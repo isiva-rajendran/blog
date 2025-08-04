@@ -1,0 +1,63 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: blog-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    env_file:
+      - .env
+
+  web:
+    build: .
+    container_name: blog-web
+    command: bash -c "bundle exec rails db:prepare && bundle exec thrust ./bin/rails server -b 0.0.0.0"
+    volumes:
+      - .:/rails
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - RAILS_ENV=development
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - RAILS_MASTER_KEY=${RAILS_MASTER_KEY}
+    env_file:
+      - .env
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /rails
+          ignore:
+            - node_modules/
+            - tmp/
+            - vendor/
+
+  worker:
+    build: .
+    container_name: blog-worker
+    command: bundle exec rails solid_queue:start
+    volumes:
+      - .:/rails
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - RAILS_ENV=development
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - RAILS_MASTER_KEY=${RAILS_MASTER_KEY}
+    env_file:
+      - .env
+
+volumes:
+  db_data:
